@@ -1,5 +1,6 @@
 
 import { criarUsuario } from "../services/user.service.js";
+import { prisma } from "../config/database.js";
 
 export async function cadastrarUsuario(req, res) {
   try {
@@ -28,4 +29,40 @@ export async function cadastrarUsuario(req, res) {
         : "Erro interno ao cadastrar usuário.",
     });
   }
+}
+
+
+export async function listarUsuario(req, res){
+    try{
+        const usuarioId = req.user.sub;
+
+        const usuario = await prisma.user.findUnique({
+            where: {
+                id: usuarioId
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                createdAt: true
+            }
+        });
+
+        if(!usuario){
+            return res.status(404).json({
+                mensagem: 'Usuário não encontrado'
+            });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Dados do usuário encontrados.',
+            usuario
+        });
+    }catch(error){
+        console.log('Erro ao buscar usuário: ', error);
+
+        return res.status(500).json({
+            mensagem: 'Erro interno ao buscar usuário.'
+        });
+    }
 }
